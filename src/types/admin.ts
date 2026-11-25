@@ -174,3 +174,34 @@ export interface VolunteerFormData {
     notes: string;
     password: string;
 }
+export type ThankYouStatus = 'PENDING' | 'APPROVED' | 'HIDDEN';
+
+export interface PublicThankYou {
+    id: number;
+    familyName: string;
+    message: string;
+    createdAt: string;
+}
+
+export interface ThankYou extends PublicThankYou {
+    status: ThankYouStatus;
+    reviewedAt: string | null;
+}
+
+export interface ThankYouFormData {
+    familyName: string;
+    message: string;
+}
+
+export interface BulkVolunteerRow {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email: string;
+}
+
+export interface BulkVolunteerResult {
+    createdCount: number;
+    failedCount: number;
+    failed: { row: number; email: string | null; reason: string }[];
+}

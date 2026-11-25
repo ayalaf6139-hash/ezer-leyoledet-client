@@ -86,6 +86,9 @@ export const Login: React.FC = () => {
                             <Link to="/forgot-password" className={link}>שכחתי סיסמה</Link>
                             <Link to="/register" className={link}>הרשמה למערכת</Link>
                         </div>
+                        <div className="mt-4 text-center text-sm">
+                            <Link to="/thanks" className={link}>משפחות מוסרות תודה</Link>
+                        </div>
                     </form>
                 </div>
             </main>

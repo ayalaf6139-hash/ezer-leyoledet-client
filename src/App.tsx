@@ -15,6 +15,8 @@ import AssignmentsTracking from './pages/admin/AssignmentsTracking';
 import Reports from './pages/admin/Reports';
 import Volunteers from './pages/admin/Volunteers';
 import Families from './pages/admin/Families';
+import AdminThanks from './pages/admin/Thanks';
+import Thanks from './pages/Thanks';
 import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 
@@ -26,7 +28,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/thanks" element={<Thanks />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
             <Route path="/board" element={<Board />} />
@@ -41,7 +44,7 @@ function App() {
               <Route path="/admin/reports" element={<Reports />} />
               <Route path="/admin/volunteers" element={<Volunteers />} />
               <Route path="/admin/families" element={<Families />} />
-
+              <Route path="/admin/thanks" element={<AdminThanks />} />
             </Route>
           </Route>
         </Route>

@@ -27,6 +27,7 @@ export default function Layout() {
                                 <Link to="/admin/products">מוצרים</Link>
                                 <Link to="/admin/volunteers">מתנדבות</Link>
                                 <Link to="/admin/families">משפחות</Link>
+                                <Link to="/admin/thanks">תודות</Link>
                             </>
                         ) : (
                             <>

@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '../utils/api';
-import type { AdminUser, Paginated, UserStatus, VolunteerFormData } from '../types';
+import type { AdminUser, BulkVolunteerResult, BulkVolunteerRow, Paginated, Role, UserStatus, VolunteerFormData } from '../types';
 
-export function useVolunteers(status: UserStatus | '', q: string) {
+export function useVolunteers(status: UserStatus | '', q: string, role: Role = 'VOLUNTEER') {
     return useQuery({
-        queryKey: ['users', status, q],
+        queryKey: ['users', role, status, q],
         queryFn: async () => {
             const response = await api.get<Paginated<AdminUser>>('/users', {
                 params: {
+                    role,
                     status: status || undefined,
                     q: q || undefined,
                     pageSize: 100,
@@ -46,6 +47,32 @@ export function useSaveVolunteer() {
                 password: password || undefined,
             });
             return response.data.user;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] });
+            queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        },
+    });
+}
+export function useUpdateUserRole() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, role }: { id: number; role: Role }) => {
+            const response = await api.patch<AdminUser>(`/users/${id}`, { role });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] });
+        },
+    });
+}
+
+export function useBulkCreateVolunteers() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (volunteers: BulkVolunteerRow[]) => {
+            const response = await api.post<BulkVolunteerResult>('/users/bulk', { volunteers });
+            return response.data;
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['users'] });

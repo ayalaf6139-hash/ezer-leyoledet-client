@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import Loading from '../../components/Loading';
 import ErrorMessage from '../../components/ErrorMessage';
-import { useUpdateUserStatus, useVolunteers } from '../../hooks/useVolunteers';
+import BulkVolunteersForm from '../../components/BulkVolunteersForm';
+import { useAuth } from '../../context/AuthContext';
+import { useUpdateUserRole, useUpdateUserStatus, useVolunteers } from '../../hooks/useVolunteers';
 import { getErrorMessage } from '../../utils/api';
-import type { UserStatus } from '../../types';
+import type { Role, UserStatus } from '../../types';
 import { btnSmall, btnSmallDanger, card, chip, eyebrow, filterBar, muted, page, pageHeader, pageTitle, table, tableWrap } from '../../utils/styles';
 
 const statusLabels: Record<UserStatus, string> = {
@@ -15,9 +17,24 @@ const statusLabels: Record<UserStatus, string> = {
 export default function Volunteers() {
     const [status, setStatus] = useState<UserStatus | ''>('PENDING');
     const [search, setSearch] = useState('');
+    const [role, setRole] = useState<Role>('VOLUNTEER');
 
-    const { data, isLoading, error } = useVolunteers(status, search);
+    const { user: currentUser } = useAuth();
+    const { data, isLoading, error } = useVolunteers(status, search, role);
     const updateStatus = useUpdateUserStatus();
+    const updateRole = useUpdateUserRole();
+    const isBusy = updateStatus.isPending || updateRole.isPending;
+
+    const changeRole = (id: number, name: string, newRole: Role) => {
+        const question = newRole === 'ADMIN'
+            ? `למנות את ${name} למנהלת? היא תקבל גישה מלאה לניהול האתר`
+            : `להסיר את הרשאת הניהול של ${name}?`;
+        if (!window.confirm(question)) return;
+        updateRole.mutate(
+            { id, role: newRole },
+            { onError: (err) => alert(getErrorMessage(err, 'העדכון נכשל, נסי שוב')) },
+        );
+    };
 
     const changeStatus = (id: number, newStatus: UserStatus) => {
         updateStatus.mutate(
@@ -33,7 +50,15 @@ export default function Volunteers() {
                 <h1 className={`${pageTitle} mt-1`}>מתנדבות</h1>
             </div>
 
+            <BulkVolunteersForm />
+
             <div className={filterBar}>
+                <label htmlFor="role">הצגה:</label>
+                <select id="role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+                    <option value="VOLUNTEER">מתנדבות</option>
+                    <option value="ADMIN">מנהלות</option>
+                </select>
+
                 <label htmlFor="status">סטטוס:</label>
                 <select
                     id="status"
@@ -87,7 +112,7 @@ export default function Volunteers() {
                                             <button
                                                 className={btnSmall}
                                                 type="button"
-                                                disabled={updateStatus.isPending}
+                                                disabled={isBusy}
                                                 onClick={() => changeStatus(user.id, 'ACTIVE')}
                                             >
                                                 אישור
@@ -97,10 +122,30 @@ export default function Volunteers() {
                                             <button
                                                 className={btnSmallDanger}
                                                 type="button"
-                                                disabled={updateStatus.isPending}
+                                                disabled={isBusy}
                                                 onClick={() => changeStatus(user.id, 'INACTIVE')}
                                             >
                                                 השבתה
+                                            </button>
+                                        )}
+                                        {user.status === 'ACTIVE' && user.role !== 'ADMIN' && (
+                                            <button
+                                                className={btnSmall}
+                                                type="button"
+                                                disabled={isBusy}
+                                                onClick={() => changeRole(user.id, `${user.firstName} ${user.lastName}`, 'ADMIN')}
+                                            >
+                                                מינוי למנהלת
+                                            </button>
+                                        )}
+                                        {user.role === 'ADMIN' && user.id !== currentUser?.id && (
+                                            <button
+                                                className={btnSmallDanger}
+                                                type="button"
+                                                disabled={isBusy}
+                                                onClick={() => changeRole(user.id, `${user.firstName} ${user.lastName}`, 'VOLUNTEER')}
+                                            >
+                                                הסרת ניהול
                                             </button>
                                         )}
                                     </td>
