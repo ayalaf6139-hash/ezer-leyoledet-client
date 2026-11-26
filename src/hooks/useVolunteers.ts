@@ -80,3 +80,41 @@ export function useBulkCreateVolunteers() {
         },
     });
 }
+
+export function useDeleteUser() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: number) => {
+            await api.delete(`/users/${id}`);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] });
+            queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        },
+    });
+}
+
+export function useBulkUserAction() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ ids, action }: { ids: number[]; action: 'approve' | 'delete' }) => {
+            const failed: { id: number; error: unknown }[] = [];
+            for (const id of ids) {
+                try {
+                    if (action === 'approve') {
+                        await api.patch(`/users/${id}`, { status: 'ACTIVE' });
+                    } else {
+                        await api.delete(`/users/${id}`);
+                    }
+                } catch (error) {
+                    failed.push({ id, error });
+                }
+            }
+            return { succeeded: ids.length - failed.length, failed };
+        },
+        onSettled: () => {
+            queryClient.invalidateQueries({ queryKey: ['users'] });
+            queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        },
+    });
+}
